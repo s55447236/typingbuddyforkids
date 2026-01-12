@@ -18,48 +18,48 @@ const VirtualKeyboard: React.FC<VirtualKeyboardProps> = ({ targetKey, onKeyClick
     const finger = FINGER_MAP[key];
     const fingerColor = FINGER_COLORS[finger] || 'bg-slate-100';
     
-    // Non-target keys are semi-transparent to keep the UI clean but still show the finger zones
-    // Target key is full opacity with a pulse and shadow
+    // Non-target keys are clean and subtle
     const bgClass = isTarget 
-      ? `${fingerColor} text-white shadow-2xl scale-110 z-20 ring-4 ring-white` 
-      : `${fingerColor}/20 text-slate-700 border-transparent hover:bg-opacity-40`;
+      ? `${fingerColor} text-white shadow-xl scale-110 z-20 border-white ring-4 ring-white/50` 
+      : `bg-white text-slate-600 border-slate-100 hover:border-slate-200 hover:bg-slate-50`;
 
     return (
       <button
         key={key}
         onClick={() => onKeyClick(key)}
         className={`
-          w-10 h-10 md:w-14 md:h-14 flex items-center justify-center rounded-xl text-lg font-black border-2 transition-all duration-75
+          relative w-11 h-11 md:w-16 md:h-16 flex items-center justify-center rounded-2xl text-xl font-extrabold border-2 transition-all duration-200
           active:scale-90 cursor-pointer select-none
           ${bgClass}
-          ${isTarget ? 'animate-[pulse_1s_infinite]' : ''}
+          ${isTarget ? 'animate-[bounce_0.8s_infinite]' : ''}
         `}
       >
         {key}
+        {!isTarget && (
+           <div className={`absolute bottom-1 w-1.5 h-1.5 rounded-full ${fingerColor} opacity-40`}></div>
+        )}
       </button>
     );
   };
 
   return (
-    <div className="w-full flex flex-col items-center gap-6 py-8 px-4 bg-white rounded-[3rem] border border-slate-100 shadow-xl shadow-slate-200/50">
-      <div className="text-slate-400 font-black text-xs uppercase tracking-[0.2em] flex items-center gap-2 mb-2">
-        <span className="w-6 h-6 rounded-full bg-slate-100 flex items-center justify-center text-[10px]">
-          <i className="fas fa-info"></i>
-        </span>
-        Colors show you which finger to use!
+    <div className="w-full flex flex-col items-center gap-10 py-10 px-8 glass-panel neo-shadow rounded-[3.5rem]">
+      <div className="text-slate-400 font-black text-[10px] uppercase tracking-[0.3em] flex items-center gap-3">
+        <span className="w-2 h-2 rounded-full bg-blue-500 animate-ping"></span>
+        Target Key Navigation
       </div>
 
-      <div className="flex flex-col lg:flex-row items-center justify-center gap-8 w-full max-w-6xl">
+      <div className="flex flex-col xl:flex-row items-center justify-center gap-12 w-full max-w-7xl">
         {/* Left Hand */}
-        <div className="hidden lg:block shrink-0">
+        <div className="hidden xl:block shrink-0 transition-opacity duration-300">
           <HandIllustrations side="left" activeFinger={currentFinger} />
         </div>
 
-        {/* Keyboard Center */}
-        <div className="flex flex-col items-center gap-2 bg-slate-50 p-6 rounded-[2.5rem] shadow-inner border border-slate-100">
-          <div className="flex flex-col items-center gap-2">
+        {/* Keyboard Center - Solid Desk Surface Style */}
+        <div className="flex flex-col items-center gap-4 bg-slate-100/50 p-8 rounded-[3rem] shadow-inner border border-white">
+          <div className="flex flex-col items-center gap-3">
             {KEYBOARD_LAYOUT.map((row, idx) => (
-              <div key={idx} className="flex gap-1 md:gap-2" style={{ marginLeft: `${idx * 1.2}rem` }}>
+              <div key={idx} className="flex gap-2 md:gap-3" style={{ marginLeft: `${idx * 1.8}rem` }}>
                 {row.map(renderKey)}
               </div>
             ))}
@@ -67,11 +67,11 @@ const VirtualKeyboard: React.FC<VirtualKeyboardProps> = ({ targetKey, onKeyClick
               <button 
                 onClick={() => onKeyClick(" ")}
                 className={`
-                  w-48 h-10 md:w-80 md:h-14 flex items-center justify-center rounded-2xl text-lg font-black border-2 transition-all duration-75
+                  w-56 h-12 md:w-96 md:h-16 flex items-center justify-center rounded-3xl text-xl font-black border-2 transition-all duration-300
                   active:scale-95 cursor-pointer select-none
                   ${normalizedTarget === ' ' 
-                    ? 'bg-blue-400 text-white scale-105 shadow-xl border-white ring-4 ring-white animate-pulse' 
-                    : 'bg-blue-400/20 text-blue-800 border-transparent hover:bg-blue-400/30'}
+                    ? 'bg-blue-500 text-white scale-[1.02] shadow-2xl border-white ring-4 ring-blue-500/30' 
+                    : 'bg-white text-slate-400 border-slate-100 hover:border-slate-200'}
                 `}
               >
                 SPACE
@@ -81,28 +81,29 @@ const VirtualKeyboard: React.FC<VirtualKeyboardProps> = ({ targetKey, onKeyClick
         </div>
 
         {/* Right Hand */}
-        <div className="hidden lg:block shrink-0">
+        <div className="hidden xl:block shrink-0 transition-opacity duration-300">
           <HandIllustrations side="right" activeFinger={currentFinger} />
         </div>
 
-        {/* Mobile Hands Display (smaller) */}
-        <div className="flex lg:hidden gap-12 mt-6">
+        {/* Mobile Viewport Hands */}
+        <div className="flex xl:hidden gap-12 mt-4">
           <HandIllustrations side="left" activeFinger={currentFinger} />
           <HandIllustrations side="right" activeFinger={currentFinger} />
         </div>
       </div>
       
-      {/* Finger Legend - Improved for better color context */}
-      <div className="mt-6 flex flex-wrap justify-center gap-2 md:gap-4 max-w-4xl">
+      {/* Legend Container */}
+      <div className="mt-4 flex flex-wrap justify-center gap-3 max-w-5xl">
         {Object.entries(Finger).map(([key, value]) => {
           const isActive = currentFinger === value;
+          const baseColor = FINGER_COLORS[value as Finger].replace('bg-', '');
           return (
             <div 
               key={key} 
-              className={`flex items-center gap-2 px-4 py-2 rounded-2xl transition-all duration-300 border ${isActive ? `${FINGER_COLORS[value as Finger]} text-white shadow-lg border-white scale-105` : 'bg-slate-50 border-slate-100 text-slate-400'}`}
+              className={`group flex items-center gap-3 px-5 py-2.5 rounded-2xl transition-all duration-500 border ${isActive ? `${FINGER_COLORS[value as Finger]} text-white shadow-xl scale-105 border-white ring-4 ring-white/20` : 'bg-white border-slate-100 text-slate-400 hover:border-slate-200'}`}
             >
-              <div className={`w-3 h-3 rounded-full ${isActive ? 'bg-white' : FINGER_COLORS[value as Finger]}`} />
-              <span className={`text-[10px] md:text-xs font-black whitespace-nowrap uppercase tracking-tighter`}>
+              <div className={`w-2.5 h-2.5 rounded-full ${isActive ? 'bg-white' : FINGER_COLORS[value as Finger]} shadow-sm`} />
+              <span className="text-[10px] font-extrabold whitespace-nowrap uppercase tracking-tighter">
                 {value}
               </span>
             </div>
